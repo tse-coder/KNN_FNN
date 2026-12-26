@@ -25,8 +25,11 @@ class EveryOptionTests(unittest.TestCase):
         self.try_options(range(4))
 
     def test_knn_dropdowns(self):
-        self.assertEqual(len(start().selectbox), 8)
         self.try_options(range(4, 8))
+
+    def test_network_dropdowns(self):
+        self.assertEqual(len(start().selectbox), 15)
+        self.try_options((8, 9, 14))
 
 
 class PreprocessingTests(unittest.TestCase):
@@ -51,6 +54,27 @@ class KNNTests(unittest.TestCase):
         for row in (7, 1999):
             picker.set_value(row).run()
             self.assertFalse(app.exception)
+
+
+class NetworkTests(unittest.TestCase):
+    def test_bias_changes_the_class(self):
+        app = start()
+        bias = next(s for s in app.slider if s.label == "Bias")
+        for value, expected in ((3.0, "**>50K**"), (-3.0, "**<=50K**")):
+            bias.set_value(value).run()
+            self.assertTrue(any(expected in s.value and "the unit predicts" in s.value
+                                for s in app.success))
+
+    def test_training_form_and_model_switches(self):
+        app = start()
+        next(b for b in app.selectbox if b.label == "Hidden layers").select("None (single unit)")
+        next(s for s in app.slider if s.label == "Epochs").set_value(5)
+        next(b for b in app.button if b.label == "Train").click().run()
+        self.assertFalse(app.exception)
+        app.radio(key="comparison_model").set_value("Hidden layers").run()
+        self.assertFalse(app.exception)
+        next(r for r in app.radio if r.label == "Threshold").set_value("tuned").run()
+        self.assertFalse(app.exception)
 
 
 if __name__ == "__main__":

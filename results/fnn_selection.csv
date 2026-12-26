@@ -1,0 +1,5 @@
+model,method,hidden,hidden_activation,output,initializer,optimizer,learning_rate,batch_size,epochs,regularization,class_weights,seed,scaling,f1,f1_std,accuracy,final
+single,one_at_a_time,none,relu,softsign,xavier,adam,0.01,64,30,none,False,42,zscore,0.668,0.012,0.8447,True
+single,random,none,relu,tanh,zeros,adam,0.03,64,10,l2,True,42,robust,0.666,0.0142,0.8028,False
+hidden,one_at_a_time,16,sigmoid,sigmoid,he,adam,0.01,64,10,none,False,42,zscore,0.6672,0.0106,0.8498,False
+hidden,random,32,sigmoid,sigmoid,he,sgd,0.1,64,100,none,True,42,minmax,0.6737,0.0097,0.8087,True

@@ -25,3 +25,9 @@ def vote(labels, distances, voting="majority"):
     for_zero = np.sum(weights * (labels == 0), axis=1)
     # On a tie, the nearest neighbour decides.
     return np.where(for_one == for_zero, labels[:, 0], (for_one > for_zero).astype(int))
+
+
+def positive_share(labels, distances, voting="majority"):
+    """Return the share of the vote that goes to class 1, from 0 to 1."""
+    weights = vote_weights(distances, voting)
+    return np.sum(weights * (labels == 1), axis=1) / np.sum(weights, axis=1)
