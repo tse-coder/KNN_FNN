@@ -1,11 +1,12 @@
-"""Data Preprocessing tab. It only displays results: the logic is in src/data.py."""
+"""Data Preprocessing tab. It only displays results: the logic is in src/data/."""
 
-import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
 
+from charts import histogram
 from src import data
+from tables import table
 
 METHODS = {
     "Z-score": ("zscore", r"x' = \frac{x - \text{mean}}{\text{std}}",
@@ -30,24 +31,6 @@ def load():
     tidy = data.tidy_text(raw)
     rows = data.drop_duplicates(tidy)
     return raw, tidy, rows, data.split_rows(rows)
-
-
-def table(rows, columns=data.COLUMNS):
-    return pd.DataFrame(rows, columns=columns)
-
-
-def histogram(values, title, bins=30):
-    counts, edges = np.histogram(values, bins=bins)
-    frame = pd.DataFrame({"from": edges[:-1], "to": edges[1:], "people": counts})
-    color = "#338ced" if st.context.theme.type == "dark" else "#257de0"
-    chart = alt.Chart(frame, title=title, height=240).mark_bar(color=color).encode(
-        x=alt.X("from:Q", bin="binned", title="Value"),
-        x2="to:Q",
-        y=alt.Y("people:Q", title="People"),
-        tooltip=[alt.Tooltip("from:Q", format=",.3f"), alt.Tooltip("to:Q", format=",.3f"),
-                 alt.Tooltip("people:Q", format=",")],
-    )
-    st.altair_chart(chart, width="stretch")
 
 
 def before_after(before, after, after_title):

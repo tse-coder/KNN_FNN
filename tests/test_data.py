@@ -1,4 +1,4 @@
-"""Checks for src/data.py. Run with: uv run python -m unittest"""
+"""Checks for src/data/. Run with: uv run python -m unittest"""
 
 import unittest
 
