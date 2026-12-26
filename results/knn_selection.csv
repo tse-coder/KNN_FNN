@@ -1,0 +1,4 @@
+method,scaling,distance,voting,k,validation_f1,kfold_f1,final
+validation,robust,manhattan,weighted,31,0.6565,0.647,False
+kfold,zscore,euclidean,weighted,11,0.6411,0.6522,True
+elbow,zscore,euclidean,weighted,5,0.6222,0.6263,False
