@@ -1,6 +1,16 @@
 # Preprocessing
 
-All of the logic is in `src/data.py` and uses NumPy only.
+All of the logic is in `src/data/` and uses NumPy only.
+
+| File | Role |
+|---|---|
+| `columns.py` | Column names and which ones are numeric, text or logged |
+| `loading.py` | Read and clean the raw files |
+| `splitting.py` | Sample and split with the same class balance |
+| `features.py` | Select features, fill missing values, log transform |
+| `encoding.py` | One-hot encoding |
+| `scaling.py` | Normalization methods |
+| `pipeline.py` | `Preprocessor` and `prepare`, which combine the steps |
 
 ## Step 1: load and clean
 

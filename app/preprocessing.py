@@ -1,4 +1,4 @@
-"""Data Preprocessing tab. It only displays results: the logic is in src/data.py."""
+"""Data Preprocessing tab. It only displays results: the logic is in src/data/."""
 
 import altair as alt
 import numpy as np
