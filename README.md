@@ -10,5 +10,6 @@ uv run main.py
 
 ## Data
 
-[UCI Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease): 920 patients from
-four hospitals. The files in `data/raw/` are unmodified; `heart-disease.names` describes the columns.
+[UCI Adult (Census Income)](https://archive.ics.uci.edu/dataset/2/adult): 48,842 people from the
+1994 US census. The task is to predict whether income is above $50K. The files in `data/raw/` are
+unmodified; `adult.names` describes the columns.
