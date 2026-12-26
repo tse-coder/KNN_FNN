@@ -167,9 +167,9 @@ Each network was trained with 3 seeds, then scored on the validation set. These 
 | Model | Threshold | F1 | Accuracy | Precision | Recall |
 |---|---|---|---|---|---|
 | KNN | Default | 0.641 | 0.832 | 0.654 | 0.628 |
-| Single unit | Default | 0.645 | 0.842 | 0.696 | 0.601 |
+| Single unit | Default | 0.645 | 0.841 | 0.696 | 0.601 |
 | Hidden layers | Default | 0.648 | 0.783 | 0.530 | 0.833 |
-| KNN | Tuned | 0.632 | 0.813 | 0.596 | 0.672 |
+| KNN | Tuned | 0.632 | 0.812 | 0.596 | 0.672 |
 | Single unit | Tuned | 0.668 | 0.828 | 0.620 | 0.724 |
 | Hidden layers | Tuned | 0.667 | 0.816 | 0.591 | 0.766 |
 
