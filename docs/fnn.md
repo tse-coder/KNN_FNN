@@ -121,3 +121,68 @@ fails on it and a network with one hidden layer solves it.
 
 Early stopping watches 10% of the training rows, stops after 5 epochs without improvement, and
 goes back to the best weights it saw.
+
+## Choosing the settings
+
+`uv run main.py fnn` runs everything (about 3 minutes). It needs the KNN results first. Every
+setting is scored by its average F1 over the same 5 folds of the training rows that KNN used.
+
+| Method | How it works | Pros | Cons |
+|---|---|---|---|
+| One setting at a time | Compare the options of one choice, keep the best, move to the next | Shows what each choice does | Misses settings that only work well together |
+| Random search | Try 30 random combinations | Can find good combinations | Harder to explain, depends on luck |
+
+We decided before running anything that the highest average F1 wins.
+
+| Model | Method | K-fold F1 | Accuracy | Main settings |
+|---|---|---|---|---|
+| **Single unit** | **One at a time (final)** | **0.668** | 0.845 | Softsign, Adam, 0.01, 30 epochs, z-score |
+| Single unit | Random | 0.666 | 0.803 | Tanh, Adam, 0.03, 10 epochs, L2, class weights, robust |
+| Hidden layers | One at a time | 0.667 | 0.850 | 16 sigmoid units, Adam, 0.01, 10 epochs, z-score |
+| **Hidden layers** | **Random (final)** | **0.674** | 0.809 | 32 sigmoid units, SGD, 0.1, 100 epochs, class weights, min-max |
+
+For comparison, the final KNN has a K-fold F1 of 0.652. The full tables are in `results/`:
+`fnn_choices.csv`, `fnn_random.csv` and `fnn_selection.csv`.
+
+### What each choice showed
+
+- **Output activation:** softsign (0.668), tanh (0.659) and sigmoid (0.654) did best. Linear (0.592)
+  and step (0.600) did worst.
+- **Step is unstable.** Its F1 varies by 0.066 between folds, against about 0.01 for the best ones.
+  The classes overlap, so the perceptron rule never settles.
+- **Batch size matters most.** Using all rows at once gives only one update per epoch, so 30 epochs
+  (single unit, F1 0.446) or 10 epochs (hidden, 0.159) are far too few.
+- **Adam beat SGD**, but only at the learning rate being tested, 0.01. The final hidden network uses
+  SGD with a rate of 0.1 and 100 epochs. This is a combination that changing one setting at a time
+  missed.
+- **More layers did not help.** 16 units scored 0.647, 32 scored 0.637 and 32+16 scored 0.601.
+- **More epochs hurt.** The hidden network fell from 0.666 at 10 epochs to 0.632 at 100, a sign of
+  overfitting.
+- **Scaling matters again.** Without it, F1 falls to 0.626 (single) and 0.596 (hidden).
+
+## Comparing the final models
+
+Each network was trained with 3 seeds, then scored on the validation set. These are averages:
+
+| Model | Threshold | F1 | Accuracy | Precision | Recall |
+|---|---|---|---|---|---|
+| KNN | Default | 0.641 | 0.832 | 0.654 | 0.628 |
+| Single unit | Default | 0.645 | 0.842 | 0.696 | 0.601 |
+| Hidden layers | Default | 0.648 | 0.783 | 0.530 | 0.833 |
+| KNN | Tuned | 0.632 | 0.813 | 0.596 | 0.672 |
+| Single unit | Tuned | 0.668 | 0.828 | 0.620 | 0.724 |
+| Hidden layers | Tuned | 0.667 | 0.816 | 0.591 | 0.766 |
+
+Tuned thresholds are the ones with the best F1 on the held-out folds, so they never saw the
+validation set.
+
+- **With default thresholds, the three models are practically tied on F1.** Their differences are
+  smaller than the usual spread between folds (about 0.01).
+- **They make different mistakes.** The hidden network uses class weights, so it finds 83% of the
+  `>50K` people but raises many false alarms, which lowers its accuracy.
+- **Tuning the threshold helped both networks and not KNN.** Afterwards the single unit and the
+  hidden network are level, so class weights and threshold tuning do a similar job.
+- **Hidden layers brought no clear gain.** On this data a straight boundary does about as well,
+  and the single unit is easier to explain.
+- **The K-fold scores are slightly optimistic**, because we kept the best of many attempts. The
+  test set, which is still unused, will give the fair answer.

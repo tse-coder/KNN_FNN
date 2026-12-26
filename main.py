@@ -1,14 +1,48 @@
-"""Entry point: run the experiments and save the results in results/."""
+"""Entry point: run the experiments and save the results in results/.
 
-from src.experiments import knn_selection
+uv run main.py        runs everything
+uv run main.py knn    runs only KNN
+uv run main.py fnn    runs only the neural network (needs the KNN results)
+"""
+
+import argparse
+import os
+
+# Several processes run at once, so each one should use a single thread.
+# NumPy reads this when it is imported, so it has to come first.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+from src.experiments import fnn_selection, knn_selection  # noqa: E402
 
 
-def main():
-    print("Choosing the KNN settings (about a minute)...")
+def run_knn():
+    print("Choosing the KNN settings (under a minute)...")
     for pick in knn_selection.run():
         print(f"{pick['method']:10} k={pick['k']:<3} {pick['distance']}, {pick['voting']}, "
               f"{pick['scaling']}: validation F1 {pick['validation_f1']:.3f}, "
               f"K-fold F1 {pick['kfold_f1']:.3f}{'  <- final' if pick['final'] else ''}")
+
+
+def run_fnn():
+    print("Choosing the network settings (a few minutes)...")
+    selection, comparison = fnn_selection.run()
+    for pick in selection:
+        print(f"{pick['model']:7} {pick['method']:14} K-fold F1 {pick['f1']:.3f}"
+              f"{'  <- final' if pick['final'] else ''}")
+    print("Validation scores:")
+    for row in comparison:
+        print(f"{row['model']:7} seed {row['seed']} {row['threshold']:8} F1 {row['f1']:.3f}, "
+              f"accuracy {row['accuracy']:.3f}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run the experiments.")
+    parser.add_argument("model", nargs="?", choices=("knn", "fnn"), help="run only this model")
+    model = parser.parse_args().model
+    if model != "fnn":
+        run_knn()
+    if model != "knn":
+        run_fnn()
 
 
 if __name__ == "__main__":

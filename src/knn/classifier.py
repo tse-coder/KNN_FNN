@@ -3,7 +3,7 @@
 import numpy as np
 
 from .distances import DISTANCES
-from .voting import VOTING, vote
+from .voting import VOTING, positive_share, vote
 
 # Training rows are measured in blocks that fit in the CPU cache. This is only
 # for speed: the distances are exactly the same.
@@ -49,3 +49,8 @@ class KNNClassifier:
     def predict(self, X):
         distances, positions = self.neighbors(X)
         return vote(self.y_[positions], distances, self.voting)
+
+    def output(self, X):
+        """Return the share of the vote for class 1."""
+        distances, positions = self.neighbors(X)
+        return positive_share(self.y_[positions], distances, self.voting)
