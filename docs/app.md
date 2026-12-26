@@ -11,6 +11,9 @@ run the same code.
 |---|---|
 | `app/main.py` | Page setup and the list of tabs. Adds the project root to the import path so `src` can be found. |
 | `app/preprocessing.py` | The Data Preprocessing tab, with one `show_...` function per section |
+| `app/knn_tab/` | The KNN tab, with one file per section |
+| `app/charts.py` | Charts shared by the tabs |
+| `app/tables.py` | Table helper shared by the tabs |
 
 ## Data Preprocessing tab
 
@@ -32,10 +35,23 @@ run the same code.
 - `load` is cached with `st.cache_data`, so the files are read once, not on every click.
 - pandas is only used to display tables.
 
+## KNN tab
+
+| Section | File | What it shows |
+|---|---|---|
+| 1. How KNN works | `example.py` | The brief's 5-point example, with K, distance and voting controls |
+| 2. Predict a person | `person.py` | A validation person, their nearest neighbours and the vote |
+| 3. Choosing K | `choosing.py` | The validation, K-fold and elbow curves, and what each method picked |
+| 4. Best model | `best_model.py` | Final settings, confusion matrix and scores against the baseline |
+
+Sections 2 to 4 read the tables in `results/`, so run `uv run main.py` if they are missing.
+The tab only shows validation scores, never test scores.
+
 ## Adding a tab
 
-Create `app/<name>.py` with a `render()` function, then add it to `st.tabs` in `app/main.py`.
+Create `app/<name>.py` (or a folder, for a larger tab) with a `render()` function, then add it to `st.tabs` in `app/main.py`.
 
 ## Checks
 
-`tests/test_app.py` runs the app without a browser and tries every option in every dropdown.
+`tests/test_app.py` runs the app without a browser. It tries every option in every
+dropdown, and checks that the KNN example matches the brief.
