@@ -5,8 +5,8 @@ import pandas as pd
 import streamlit as st
 
 from charts import histogram
+from shared import row_splits, table
 from src import data
-from tables import table
 
 METHODS = {
     "Z-score": ("zscore", r"x' = \frac{x - \text{mean}}{\text{std}}",
@@ -29,8 +29,7 @@ METHODS = {
 def load():
     raw = data.load_raw()
     tidy = data.tidy_text(raw)
-    rows = data.drop_duplicates(tidy)
-    return raw, tidy, rows, data.split_rows(rows)
+    return raw, tidy, data.cleaned_rows()
 
 
 def before_after(before, after, after_title):
@@ -42,7 +41,7 @@ def before_after(before, after, after_title):
 
 
 def render():
-    raw, tidy, rows, splits = load()
+    (raw, tidy, rows), splits = load(), row_splits()
     train = splits["train"]
     show_raw(raw)
     show_cleaning(raw, tidy, rows)

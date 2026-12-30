@@ -51,7 +51,7 @@ smaller K reuses that ranking.
 ## Choosing the settings
 
 `uv run main.py` tries 160 combinations: 4 scalings x 2 distances x 2 votings x 10 values of K.
-The code is in `src/experiments/`, and the full tables are in `results/`.
+The code is in `src/experiments/knn_search.py`, and the full tables are in `results/`.
 
 | Method | How it works | Pros | Cons |
 |---|---|---|---|

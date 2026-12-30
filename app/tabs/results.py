@@ -1,24 +1,46 @@
-"""Section 2: who the models get wrong, and why."""
+"""Results tab: the one-time test scores and the error analysis."""
 
 import pandas as pd
 import streamlit as st
 
+from charts import f1_with_range
+from shared import NAMES, PERSON_COLUMNS, SCORES, load_tables
 from src.experiments.error_analysis import (MODELS, actual_labels, by_group, identical_people,
                                             knn_vote_strength, predicted_labels, shared_mistakes)
 from src.metrics import confusion_matrix
 
-from .names import NAMES
 
-SHOWN = ["age", "education", "marital-status", "occupation", "sex", "hours-per-week",
-         "capital-gain", "income"]
-
-
-@st.cache_data
-def twins():
-    return identical_people()
+def render():
+    tables = load_tables("test_scores", "test_differences", "test_predictions",
+                         command="uv run main.py test")
+    if tables:
+        show_test_scores(tables["test_scores"], tables["test_differences"])
+        show_errors(tables["test_predictions"])
 
 
-def show(people):
+def show_test_scores(scores, differences):
+    st.header("1. Final test scores")
+    st.write("The test set was scored once, after every setting was fixed. "
+             "Nothing was changed afterwards.")
+    threshold = st.radio("Thresholds", ["default", "tuned"], horizontal=True, key="test_threshold")
+    frame = pd.DataFrame(scores)
+    frame = frame[(frame["seed"] == 42) & (frame["threshold"] == threshold)]
+    frame = frame.assign(name=frame["model"].map(NAMES))
+    f1_with_range(frame[frame["model"] != "baseline"], "F1, with its 95% range")
+    st.table(frame.set_index("name")[SCORES].map("{:.3f}".format))
+
+    st.subheader("Is any model really better?")
+    st.write("The range that holds 95% of the F1 differences when the test people are redrawn. "
+             "If it includes 0, the difference may be luck.")
+    st.table(pd.DataFrame([{
+        "comparison": f"{NAMES[d['first']]} minus {NAMES[d['second']]}",
+        "95% range": f"{d['low']:.3f} to {d['high']:.3f}",
+        "includes 0": "yes" if d["low"] <= 0 <= d["high"] else "no",
+    } for d in differences]).set_index("comparison"))
+    st.caption("These differences use the default thresholds.")
+
+
+def show_errors(people):
     st.header("2. Error analysis")
     actual = actual_labels(people)
     st.write("**Mistakes by type**")
@@ -44,12 +66,12 @@ def show(people):
     rows = [person for person, a, p in zip(people, actual, predicted)
             if p == wrong_label and a != p]
     st.write(f"**{kind} of {name}: {len(rows)} people**")
-    st.dataframe(pd.DataFrame(rows)[SHOWN + [f"{model}_output"]], hide_index=True)
+    st.dataframe(pd.DataFrame(rows)[PERSON_COLUMNS + [f"{model}_output"]], hide_index=True)
 
 
 def show_overlap(people):
     st.subheader("Why the mistakes happen")
-    with_twin, conflicting = twins()
+    with_twin, conflicting = st.cache_data(identical_people)()
     shared = shared_mistakes(people)
     close, wrong = knn_vote_strength(people)["close"]
     boxes = st.columns(3)
