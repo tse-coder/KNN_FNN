@@ -33,7 +33,7 @@ run the same code.
 - The method chosen in section 7 is also used in section 8. Unit vector is the exception: it
   is only a demonstration, so section 8 shows z-score instead.
 - The seed and split cannot be changed in the app, so a demo always matches the reported results.
-- `load` is cached with `st.cache_data`, so the files are read once, not on every click.
+- `load` is cached with `st.cache_resource`, so the files are read once, not on every click.
 - pandas is only used to display tables.
 
 ## KNN tab
@@ -62,6 +62,13 @@ The tab only shows validation scores, never test scores.
 - Section 3 leaves out one-row batches because they are slow. Section 4 includes their results.
 - Section 5 hides features that fewer than 100 training people have. Rare categories can get large
   weights by chance. Set the slider to 0 to see them.
+
+## Results tab
+
+| Section | File | What it shows |
+|---|---|---|
+| 1. Final test scores | `results_tab/test_scores.py` | Scores with their 95% ranges, and the differences between models |
+| 2. Error analysis | `results_tab/errors.py` | Mistakes by type, why they happen, who is misjudged, and the people themselves |
 
 ## Adding a tab
 

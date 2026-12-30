@@ -5,7 +5,8 @@ Two binary classifiers built with Python and NumPy.
 ## Run
 
 ```bash
-uv run main.py                     # the experiments, saved in results/
+uv run main.py                     # choose the settings, saved in results/ (about 4 minutes)
+uv run main.py test                # score the final models on the test set
 uv run streamlit run app/main.py   # the demo app
 uv run python -m unittest          # the checks
 ```

@@ -1,0 +1,4 @@
+first,second,low,high
+knn,single,-0.0395,0.0173
+knn,hidden,-0.0654,0.0012
+single,hidden,-0.0481,0.0098

@@ -1,5 +1,6 @@
 """Read the raw files and clean them."""
 
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -40,3 +41,9 @@ def drop_duplicates(rows):
 def clean(rows):
     """Run every cleaning step. Missing values stay marked as "?"."""
     return drop_duplicates(tidy_text(rows))
+
+
+@lru_cache(maxsize=1)
+def cleaned_rows():
+    """Load and clean the data once, then reuse it. Do not modify the result."""
+    return clean(load_raw())
