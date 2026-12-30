@@ -32,3 +32,9 @@ def _parse(text):
         except ValueError:
             pass
     return text
+
+
+def load_final(name, **match):
+    """Return the row marked as final, such as load_final("fnn_selection", model="single")."""
+    return next(row for row in load(name)
+                if row["final"] and all(row[key] == value for key, value in match.items()))

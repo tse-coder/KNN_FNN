@@ -1,10 +1,20 @@
-"""K-fold cross-validation."""
+"""Prepare the training folds, share them between processes and average their scores."""
+
+import os
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 
 import numpy as np
 
 from src import data
 
 FOLDS = 5
+ALL_FOLDS = tuple(range(FOLDS))
+
+
+def worker_pool():
+    """Return a pool of processes that score settings at the same time."""
+    return ProcessPoolExecutor(min(4, os.cpu_count() or 1))
 
 
 def fold_pairs(rows, folds=FOLDS, seed=data.SEED):
@@ -12,6 +22,27 @@ def fold_pairs(rows, folds=FOLDS, seed=data.SEED):
     parts = data.stratified_split(data.labels(rows), (1 / folds,) * folds, seed)
     return [(rows[np.concatenate(parts[:i] + parts[i + 1:])], rows[part])
             for i, part in enumerate(parts)]
+
+
+@lru_cache(maxsize=None)
+def _row_pairs():
+    splits = data.split_rows(data.cleaned_rows())
+    return {**dict(enumerate(fold_pairs(splits["train"]))),
+            "validation": (splits["train"], splits["validation"]),
+            "test": (splits["train"], splits["test"])}
+
+
+@lru_cache(maxsize=None)
+def matrices(part, scaling):
+    """Return (X train, y train, X held out, y held out).
+
+    part is a fold number, or "validation" or "test" for all training rows
+    against that set. Only evaluate_test and the error analysis use "test".
+    """
+    train, held_out = _row_pairs()[part]
+    preprocessor = data.Preprocessor(scaling).fit(train)
+    return (preprocessor.transform(train), data.labels(train),
+            preprocessor.transform(held_out), data.labels(held_out))
 
 
 def average_folds(fold_records, settings):

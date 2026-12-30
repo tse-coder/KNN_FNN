@@ -74,7 +74,7 @@ class NetworkTests(unittest.TestCase):
         next(s for s in app.slider if s.label == "Epochs").set_value(5)
         next(b for b in app.button if b.label == "Train").click().run()
         self.assertFalse(app.exception)
-        app.radio(key="comparison_model").set_value("Hidden layers").run()
+        app.radio(key="comparison_model").set_value("Hidden layer").run()
         self.assertFalse(app.exception)
         next(r for r in app.radio if r.label == "Threshold").set_value("tuned").run()
         self.assertFalse(app.exception)

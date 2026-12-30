@@ -8,7 +8,8 @@ The settings, thresholds and rules were fixed before the test set was scored:
 - The main score is F1 at the default threshold with seed 42. Seeds 43 and 44 show the spread.
 - Nothing was changed after seeing these scores.
 
-`uv run main.py test` repeats the calculation. It gives the same numbers every time.
+`uv run main.py test` repeats the calculation. It gives the same numbers every time. The code is in
+`src/experiments/evaluation.py` and `error_analysis.py`.
 
 ## Test scores (2,000 people)
 

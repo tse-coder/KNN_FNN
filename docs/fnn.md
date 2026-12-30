@@ -43,14 +43,12 @@ Each threshold is halfway between the two labels.
 
 | File in `src/fnn/` | Role |
 |---|---|
-| `settings.py` | Every option in one place |
-| `activations.py`, `losses.py`, `outputs.py` | The tables above |
-| `initializers.py` | Starting weights |
-| `layer.py`, `network.py` | Forward pass and backpropagation |
-| `optimizers.py` | SGD, momentum and Adam |
-| `training.py` | The training loop, batches, class weights and early stopping |
+| `activations.py` | The activation functions and their slopes |
+| `losses.py` | The losses, and the loss, labels and threshold of each output |
+| `network.py` | Starting weights, layers, the forward pass and backpropagation |
+| `training.py` | SGD, momentum, Adam, and the training loop with batches and early stopping |
 | `perceptron.py` | The step unit and its own learning rule |
-| `classifier.py` | `FNNClassifier`, with `fit` and `predict` |
+| `classifier.py` | `Settings`, with every option, and `FNNClassifier`, with `fit` and `predict` |
 
 ## How it learns
 
@@ -142,7 +140,7 @@ We decided before running anything that the highest average F1 wins.
 | **Hidden layers** | **Random (final)** | **0.674** | 0.809 | 32 sigmoid units, SGD, 0.1, 100 epochs, class weights, min-max |
 
 For comparison, the final KNN has a K-fold F1 of 0.652. The full tables are in `results/`:
-`fnn_choices.csv`, `fnn_random.csv` and `fnn_selection.csv`.
+`fnn_one_at_a_time.csv`, `fnn_random.csv` and `fnn_selection.csv`.
 
 ### What each choice showed
 

@@ -2,10 +2,9 @@
 
 import numpy as np
 
-from .columns import NUMERIC, TEXT
-from .encoding import OneHotEncoder
-from .features import fill_missing, log_transform, numeric_features, text_features
-from .loading import cleaned_rows
+from .features import (OneHotEncoder, fill_missing, log_transform, numeric_features,
+                       text_features)
+from .loading import NUMERIC, TEXT, cleaned_rows
 from .scaling import Scaler
 from .splitting import SAMPLE_SIZE, SEED, labels, split_rows
 
