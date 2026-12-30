@@ -16,11 +16,11 @@ The settings, thresholds and rules were fixed before the test set was scored:
 | Model | F1 | 95% range | Accuracy | Precision | Recall |
 |---|---|---|---|---|---|
 | Always `<=50K` | 0.000 | | 0.761 | 0.000 | 0.000 |
-| KNN | 0.651 | 0.612 to 0.685 | 0.841 | 0.684 | 0.622 |
+| KNN | 0.651 | 0.612 to 0.685 | 0.841 | 0.683 | 0.622 |
 | Single unit | 0.663 | 0.625 to 0.697 | 0.846 | 0.697 | 0.633 |
-| Hidden layer | 0.681 | 0.651 to 0.712 | 0.812 | 0.574 | 0.839 |
+| Hidden layer | 0.681 | 0.651 to 0.712 | 0.812 | 0.573 | 0.839 |
 
-With tuned thresholds, F1 is 0.669 for KNN, 0.685 for the single unit and 0.680 for the hidden layer.
+With tuned thresholds, F1 is 0.669 for KNN, 0.684 for the single unit and 0.679 for the hidden layer.
 Across the 3 seeds, the default F1 is 0.655 to 0.665 (single unit) and 0.671 to 0.681 (hidden layer).
 
 The 95% range comes from the bootstrap: draw 2,000 test people with replacement 1,000 times and
