@@ -1,27 +1,27 @@
-"""Data Preprocessing tab. It only displays results: the logic is in src/data/."""
+"""Data tab, steps 1 to 8. It only displays results: the logic is in src/data/."""
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from charts import histogram
-from shared import row_splits, table
+from charts import histogram, value_bars
+from shared import metric_row, row_splits, table
 from src import data
 
 METHODS = {
     "Z-score": ("zscore", r"x' = \frac{x - \text{mean}}{\text{std}}",
-                "A good default. Less sensitive to outliers than min-max, but still affected."),
+                "Mean 0, std 1 · Outliers move both"),
     "Min-max": ("minmax", r"x' = \frac{x - \min}{\max - \min}",
-                "Use when you need a fixed 0 to 1 range. One extreme value squashes the rest."),
+                "Range 0 to 1 · One outlier squeezes the rest"),
     "Robust": ("robust", r"x' = \frac{x - \text{median}}{\text{IQR}}",
-               "Use when there are outliers. The median and IQR barely react to them."),
+               "Outliers barely move it · Fails when IQR = 0"),
     "Max absolute": ("maxabs", r"x' = \frac{x}{\max |x|}",
-                     "Keeps zeros at zero. Very sensitive to outliers."),
+                     "Zeros stay 0 · Sensitive to outliers"),
     "Decimal scaling": ("decimal", r"x' = \frac{x}{10^j}",
-                        "Moves the decimal point until every training value is below 1."),
-    "None": ("none", r"x' = x", "Keeps the original values. Useful as a comparison."),
+                        "Moves the decimal point · All values below 1"),
+    "None": ("none", r"x' = x", "No change · Largest column dominates"),
     "Unit vector": (None, r"x' = \frac{x}{\lVert \text{row} \rVert}",
-                    "Scales each person (row) to length 1, not each column."),
+                    "Scales rows, not columns"),
 }
 
 
@@ -55,19 +55,21 @@ def render():
 
 def show_raw(raw):
     st.header("1. Raw data")
-    st.write("Census records. The task is to predict whether a person earns more than $50K a year.")
+    st.caption("UCI Adult, 1994 US census · Goal: does this person earn more than \\$50K?")
     positive = np.char.find(raw[:, -1], data.POSITIVE) >= 0
-    for box, (label, value) in zip(st.columns(4), {
-        "People": f"{len(raw):,}", "Features": len(data.COLUMNS) - 1,
-        "Earn >50K": f"{positive.mean():.1%}", "Earn <=50K": f"{1 - positive.mean():.1%}",
-    }.items()):
-        box.metric(label, value)
+    metric_row({"People": f"{len(raw):,}", "Features": len(data.COLUMNS) - 1,
+                "Earn >50K": f"{positive.mean():.1%}"})
+    value_bars(pd.DataFrame({"name": [">50K", "<=50K"],
+                             "value": [positive.mean(), 1 - positive.mean()]}),
+               "Share of people", percent=True)
     st.dataframe(table(raw[:50]), height=220)
 
 
 def show_cleaning(raw, tidy, rows):
     st.header("2. Cleaning")
-    st.write("Strip spaces, remove the trailing dot from labels, then drop identical rows.")
+    metric_row({"Rows before": f"{len(tidy):,}",
+                "Duplicates removed": len(tidy) - len(rows), "Rows after": f"{len(rows):,}"})
+    st.caption("Spaces · Final dot in labels · Duplicates")
     left, right = st.columns(2)
     for box, title, source in ((left, "Labels before", raw), (right, "Labels after", tidy)):
         names, counts = np.unique(source[:, -1], return_counts=True)
@@ -75,17 +77,13 @@ def show_cleaning(raw, tidy, rows):
         # repr() keeps the quotes, so the leading spaces stay visible.
         box.dataframe(pd.DataFrame({"label": [repr(str(n)) for n in names], "people": counts}),
                       hide_index=True)
-    for box, (label, value) in zip(st.columns(3), {
-        "Rows before": len(tidy), "Duplicates removed": len(tidy) - len(rows),
-        "Rows after": len(rows),
-    }.items()):
-        box.metric(label, f"{value:,}")
 
 
 def show_split(splits):
     st.header("3. Sample and split")
-    st.write(f"Take a sample of {data.SAMPLE_SIZE:,} people, then split it. Both steps keep the "
-             "class balance. Everything below is learned from the **training rows only**.")
+    metric_row({"Sample": f"{data.SAMPLE_SIZE:,}",
+                **{name.capitalize(): f"{len(part):,}" for name, part in splits.items()}})
+    st.caption("Stratified · Seed 42 · Next steps learn from training rows only")
     st.dataframe(pd.DataFrame([
         {"split": name, "people": len(part), "earn >50K": int(data.labels(part).sum()),
          "share >50K": f"{data.labels(part).mean():.1%}"}
@@ -95,13 +93,12 @@ def show_split(splits):
 
 def show_missing(train):
     st.header("4. Missing values")
-    st.write('The dataset writes missing values as "?". They become their own category, "Unknown".')
     text = data.text_features(train)
     missing = text == data.MISSING
-    st.dataframe(pd.DataFrame({
-        "column": data.TEXT, "missing": missing.sum(axis=0),
-        "share": [f"{share:.1%}" for share in missing.mean(axis=0)],
-    }), hide_index=True)
+    metric_row({"Training people missing a value": f"{missing.any(axis=1).mean():.1%}",
+                "Written as": "?", "Replaced with": "Unknown"})
+    shares = pd.DataFrame({"name": data.TEXT, "value": missing.mean(axis=0)})
+    value_bars(shares[shares["value"] > 0], "Share missing", percent=True)
     examples = text[missing.any(axis=1)][:5]
     left, right = st.columns(2)
     left.write("**Before**")
@@ -112,13 +109,13 @@ def show_missing(train):
 
 def show_outliers(train):
     st.header("5. Outliers")
-    st.write("Most people have no capital gain or loss, but a few have very large ones. "
-             "A log transform pulls those extreme values in.")
     st.latex(r"x' = \log(1 + x)")
     name = st.selectbox("Column", data.LOGGED, key="outlier_column")
-    hide_zeros = st.checkbox("Hide zeros, to see the rest of the values")
+    hide_zeros = st.checkbox("Hide zeros")
     values = data.numeric_features(train)[:, data.NUMERIC.index(name)]
-    st.caption(f"{(values == 0).mean():.1%} of training rows are 0.")
+    metric_row({"Rows that are 0": f"{(values == 0).mean():.1%}",
+                "Largest": f"{values.max():,.0f}",
+                "Largest after log": f"{np.log1p(values.max()):.1f}"})
     if hide_zeros:
         values = values[values > 0]
     before_after(values, np.log1p(values), "After log(1 + x)")
@@ -126,7 +123,7 @@ def show_outliers(train):
 
 def show_encoding(train):
     st.header("6. One-hot encoding")
-    st.write("Models need numbers, so each category becomes its own 0/1 column.")
+    st.caption("One category → one 0/1 column · No false order")
     name = st.selectbox("Text column", data.TEXT, index=data.TEXT.index("sex"))
     text = data.fill_missing(data.text_features(train))[:, [data.TEXT.index(name)]]
     encoder = data.OneHotEncoder().fit(text)
@@ -139,9 +136,7 @@ def show_encoding(train):
 
 
 def show_scaling(train):
-    st.header("7. Normalization")
-    st.write("Columns have very different ranges. Without scaling, the largest one would "
-             "dominate the distances in KNN.")
+    st.header("7. Scaling")
     left, right = st.columns(2)
     label = left.selectbox("Method", list(METHODS))
     name = right.selectbox("Column", data.NUMERIC, key="scaling_column")
@@ -149,62 +144,59 @@ def show_scaling(train):
     index = data.NUMERIC.index(name)
     numeric = data.numeric_features(train)
     use_log = name in data.LOGGED and st.checkbox(
-        "Apply the log transform first, as the pipeline does", value=True)
+        "Log first, as in the pipeline", value=True)
     if use_log:
         numeric = data.log_transform(numeric)
     values = numeric[:, index]
 
     st.latex(formula)
-    st.info(advice)
+    st.caption(advice)
+    before_after_box = st.container()
 
-    st.subheader("Worked calculation")
     person = st.number_input("Training row", 0, len(train) - 1, 0)
     x = values[person]
     if method is None:
         after = data.unit_vector(numeric)[:, index]
         length = np.linalg.norm(numeric[person])
-        st.write(f"Length of this person's row of numbers: {length:,.4f}")
         st.latex(rf"\frac{{{x:,.4f}}}{{{length:,.4f}}} = {after[person]:.4f}")
     else:
         scaler = data.Scaler(method).fit(numeric)
         after = scaler.transform(numeric)[:, index]
         center, scale = scaler.center_[index], scaler.scale_[index]
-        st.write(f"Learned from train: center = {center:,.4f}, scale = {scale:,.4f}")
         st.latex(rf"\frac{{{x:,.4f} - {center:,.4f}}}{{{scale:,.4f}}} = {after[person]:.4f}")
         if method == "robust" and np.subtract(*np.percentile(values, [75, 25])) == 0:
-            st.warning("The IQR of this column is 0, so the code divides by 1 instead.")
+            st.warning("IQR = 0 → divide by 1")
 
-    before_after(values, after, f"After: {label}")
+    with before_after_box:
+        before_after(values, after, f"After: {label}")
 
-    st.subheader("Compare the column methods")
-    st.write(f"The same person's `{name}` value under each method:")
+    with st.expander("More: every method, and why outliers matter"):
+        compare_methods(train, numeric, person, index)
+    return method
+
+
+def compare_methods(train, numeric, person, index):
     st.dataframe(pd.DataFrame([
         {"method": other, "result": data.Scaler(key).fit(numeric).transform(numeric)[person, index]}
         for other, (key, _, _) in METHODS.items() if key
     ]), hide_index=True)
 
-    st.subheader("Why outliers matter")
     gains = data.numeric_features(train)[:, [data.NUMERIC.index("capital-gain")]]
     amount = np.array([[5000.0]])
     plain = data.Scaler("minmax").fit(gains).transform(amount)[0, 0]
     logged = data.Scaler("minmax").fit(np.log1p(gains)).transform(np.log1p(amount))[0, 0]
-    st.write("Min-max scaling of a $5,000 capital gain:")
-    left, right = st.columns(2)
-    left.metric("Min-max only", f"{plain:.2f}")
-    right.metric("Log, then min-max", f"{logged:.2f}")
-    return method
+    metric_row({"5,000 gain, min-max only": f"{plain:.2f}",
+                "5,000 gain, log then min-max": f"{logged:.2f}"})
 
 
 def show_result(splits, method):
-    st.header("8. Final result")
+    st.header("8. Final features")
     if method is None:
-        st.write("Unit vector is only a demonstration, so this shows the z-score pipeline.")
+        # Unit vector is only a demonstration, so the pipeline shows z-score.
         method = "zscore"
     preprocessor = data.Preprocessor(method).fit(splits["train"])
     matrices = {name: preprocessor.transform(part) for name, part in splits.items()}
     names = preprocessor.feature_names_
-    for box, (name, X) in zip(st.columns(3), matrices.items()):
-        box.metric(name, f"{X.shape[0]:,} × {X.shape[1]}")
-    st.write(f"{len(data.NUMERIC)} numeric columns and {len(names) - len(data.NUMERIC)} one-hot "
-             f"columns make {len(names)} features. The first training rows:")
+    metric_row({"Numeric": len(data.NUMERIC), "One-hot": len(names) - len(data.NUMERIC),
+                "Features": len(names)})
     st.dataframe(table(matrices["train"][:20].round(3), names))

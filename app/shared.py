@@ -1,10 +1,12 @@
 """Names, tables and cached data used by more than one tab."""
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
 from src import data
 from src.experiments.results import load
+from src.metrics import scores
 
 NAMES = {"knn": "KNN", "single": "Single unit", "hidden": "Hidden layer",
          "baseline": "Always <=50K"}
@@ -32,6 +34,31 @@ def load_tables(*names, command):
     except FileNotFoundError:
         st.warning(f"Run `{command}` first to create the results.")
         return None
+
+
+def metric_row(values):
+    """Show {label: value} as big numbers side by side."""
+    for box, (label, value) in zip(st.columns(len(values)), values.items()):
+        box.metric(label, value)
+
+
+def exact_scores(counts):
+    """Recalculate the scores from the saved counts, so they are only rounded once."""
+    sizes = [counts["tp"], counts["fn"], counts["fp"], counts["tn"]]
+    return scores(np.repeat([1, 1, 0, 0], sizes), np.repeat([1, 0, 1, 0], sizes))
+
+
+def three_decimals(value):
+    # The small number makes an exact half, such as 0.7605, round up.
+    return f"{value + 1e-9:.3f}"
+
+
+def score_table(records):
+    """One row of scores per saved record, named after its model."""
+    rows = [exact_scores(record) for record in records]
+    return pd.DataFrame(
+        [[three_decimals(row[name]) for name in SCORES] for row in rows],
+        index=[NAMES[record["model"]] for record in records], columns=SCORES)
 
 
 def table(rows, columns=data.COLUMNS):

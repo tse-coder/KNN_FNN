@@ -10,15 +10,15 @@ ROOT = str(Path(__file__).resolve().parent.parent)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from tabs import fnn, knn, preprocessing, results  # noqa: E402
+from tabs import errors, evaluation, fnn, knn, preprocessing  # noqa: E402
 
 st.set_page_config(page_title="KNN and FNN from scratch", layout="wide")
 st.title("KNN and FNN from scratch")
 
-preprocessing_view, knn_view, fnn_view, results_view = st.tabs(
-    ["Data Preprocessing", "KNN", "Neural Network", "Results"])
+# The tabs follow the order of the work, and the step numbers continue across them.
+TABS = {"Data": preprocessing, "KNN": knn, "Single Unit": fnn, "Evaluation": evaluation,
+        "Errors": errors}
 # A fragment redraws on its own, so a click only updates the tab it is in.
-for view, render in ((preprocessing_view, preprocessing.render), (knn_view, knn.render),
-                     (fnn_view, fnn.render), (results_view, results.render)):
+for view, tab in zip(st.tabs(list(TABS)), TABS.values()):
     with view:
-        st.fragment(render)()
+        st.fragment(tab.render)()
