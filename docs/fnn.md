@@ -43,14 +43,12 @@ Each threshold is halfway between the two labels.
 
 | File in `src/fnn/` | Role |
 |---|---|
-| `settings.py` | Every option in one place |
-| `activations.py`, `losses.py`, `outputs.py` | The tables above |
-| `initializers.py` | Starting weights |
-| `layer.py`, `network.py` | Forward pass and backpropagation |
-| `optimizers.py` | SGD, momentum and Adam |
-| `training.py` | The training loop, batches, class weights and early stopping |
+| `activations.py` | The activation functions and their slopes |
+| `losses.py` | The losses, and the loss, labels and threshold of each output |
+| `network.py` | Starting weights, layers, the forward pass and backpropagation |
+| `training.py` | SGD, momentum, Adam, and the training loop with batches and early stopping |
 | `perceptron.py` | The step unit and its own learning rule |
-| `classifier.py` | `FNNClassifier`, with `fit` and `predict` |
+| `classifier.py` | `Settings`, with every option, and `FNNClassifier`, with `fit` and `predict` |
 
 ## How it learns
 

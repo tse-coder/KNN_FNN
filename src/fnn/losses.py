@@ -1,4 +1,9 @@
-"""Loss functions. weights says how much each row counts and averages to 1."""
+"""Loss functions, and how each output activation is trained.
+
+weights says how much each row counts, and averages to 1.
+"""
+
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -26,3 +31,20 @@ def score_gradient(loss, output, target, weights, slope):
         # Using the short form keeps learning when the slope is almost 0.
         return weights * (output - target) / len(output)
     return weights * 2 * (output - target) * slope / len(output)
+
+
+@dataclass(frozen=True)
+class Output:
+    loss: str
+    negative_target: float  # the value that stands for class 0; class 1 is always 1
+    threshold: float        # predict class 1 when the output is at or above this
+
+
+OUTPUTS = {
+    "linear": Output("squared_error", 0.0, 0.5),
+    "sigmoid": Output("cross_entropy", 0.0, 0.5),
+    "tanh": Output("squared_error", -1.0, 0.0),
+    "softsign": Output("squared_error", -1.0, 0.0),
+    "relu": Output("squared_error", 0.0, 0.5),
+    "leaky_relu": Output("squared_error", 0.0, 0.5),
+}

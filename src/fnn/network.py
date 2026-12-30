@@ -1,11 +1,50 @@
-"""A stack of layers ending in one output unit."""
+"""A network: starting weights, layers and backpropagation."""
 
 import numpy as np
 
-from .initializers import INITIALIZERS
-from .layer import Layer
-from .losses import LOSSES, score_gradient
-from .outputs import OUTPUTS
+from .activations import ACTIVATIONS
+from .losses import LOSSES, OUTPUTS, score_gradient
+
+
+def zeros(inputs, units, rng):
+    """Every hidden unit starts the same, so they all learn the same thing."""
+    return np.zeros((inputs, units))
+
+
+def xavier(inputs, units, rng):
+    """Suits activations like sigmoid and tanh."""
+    return rng.normal(0, np.sqrt(2 / (inputs + units)), (inputs, units))
+
+
+def he(inputs, units, rng):
+    """Suits ReLU, which turns about half of the scores into 0."""
+    return rng.normal(0, np.sqrt(2 / inputs), (inputs, units))
+
+
+INITIALIZERS = {"zeros": zeros, "xavier": xavier, "he": he}
+
+
+class Layer:
+    def __init__(self, inputs, units, activation, initializer, rng):
+        self.weights = initializer(inputs, units, rng)
+        self.bias = np.zeros(units)
+        self.activation = ACTIVATIONS[activation]
+
+    def forward(self, X):
+        """Return the outputs, remembering what backward needs."""
+        self.X = X
+        self.z = X @ self.weights + self.bias
+        return self.activation.function(self.z)
+
+    def slope(self):
+        """Return the derivative of the activation at the last scores."""
+        return self.activation.derivative(self.z)
+
+    def backward(self, z_gradient):
+        """Store the gradients and return the gradient for the layer's inputs."""
+        self.weights_gradient = self.X.T @ z_gradient
+        self.bias_gradient = z_gradient.sum(axis=0)
+        return z_gradient @ self.weights.T
 
 
 class Network:

@@ -4,7 +4,7 @@ import numpy as np
 import streamlit as st
 
 from src.fnn.activations import ACTIVATIONS
-from src.fnn.outputs import OUTPUTS
+from src.fnn.losses import OUTPUTS
 
 
 def show():

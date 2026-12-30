@@ -6,7 +6,7 @@ import streamlit as st
 from src import data
 from src.fnn import FNNClassifier, Settings
 from src.fnn.activations import ACTIVATIONS
-from src.fnn.optimizers import OPTIMIZERS
+from src.fnn.training import OPTIMIZERS
 
 from .plots import by_epoch
 

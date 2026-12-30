@@ -1,14 +1,31 @@
-"""The neural network classifier: builds, trains and predicts."""
+"""The neural network classifier: its settings, training and predictions."""
+
+from dataclasses import dataclass
 
 import numpy as np
 
 from src.data import stratified_split
 
+from .losses import OUTPUTS
 from .network import Network
-from .outputs import OUTPUTS
 from .perceptron import Perceptron
-from .settings import Settings
 from .training import train
+
+
+@dataclass(frozen=True)
+class Settings:
+    hidden: tuple = ()                # units per hidden layer; () is a single unit
+    hidden_activation: str = "relu"
+    output: str = "sigmoid"           # "step" uses the perceptron rule instead
+    initializer: str = "xavier"
+    optimizer: str = "adam"
+    learning_rate: float = 0.01
+    batch_size: int = 64              # 0 means all rows at once
+    epochs: int = 30
+    regularization: str = "none"      # "none", "l2" or "early_stopping"
+    class_weights: bool = False
+    seed: int = 42
+
 
 STOPPING_SHARE = 0.1  # part of the training rows that early stopping watches
 
