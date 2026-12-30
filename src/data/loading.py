@@ -1,11 +1,31 @@
-"""Read the raw files and clean them."""
+"""Column names, and reading and cleaning the raw files."""
 
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-from .columns import COLUMNS
+COLUMNS = [
+    "age", "workclass", "fnlwgt", "education", "education-num",
+    "marital-status", "occupation", "relationship", "race", "sex",
+    "capital-gain", "capital-loss", "hours-per-week", "native-country",
+    "income",
+]
+TARGET = "income"
+POSITIVE = ">50K"
+MISSING = "?"
+
+# Dropped: "education" repeats education-num, and "fnlwgt" is a census weight.
+NUMERIC = ["age", "education-num", "capital-gain", "capital-loss", "hours-per-week"]
+TEXT = ["workclass", "marital-status", "occupation", "relationship", "race",
+        "sex", "native-country"]
+LOGGED = ["capital-gain", "capital-loss"]
+
+
+def column(rows, name):
+    """Return one column of a row array by name."""
+    return rows[:, COLUMNS.index(name)]
+
 
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
 RAW_FILES = ("adult.data", "adult.test")

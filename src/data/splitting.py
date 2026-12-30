@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from .columns import POSITIVE, TARGET, column
+from .loading import POSITIVE, TARGET, column
 
 SAMPLE_SIZE = 10_000
 SPLIT = {"train": 0.6, "validation": 0.2, "test": 0.2}
