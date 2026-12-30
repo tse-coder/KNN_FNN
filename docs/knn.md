@@ -75,7 +75,7 @@ The code is in `src/experiments/knn_search.py`, and the full tables are in `resu
 | Elbow | 5 | Euclidean | Weighted | Z-score | 0.622 | 0.626 |
 
 We decided before running anything that K-fold makes the final choice, because it relies on five
-scores instead of one. The test set has not been used.
+scores instead of one. The test set played no part in this choice.
 
 ### What the results show
 

@@ -183,4 +183,4 @@ validation set.
 - **Hidden layers brought no clear gain.** On this data a straight boundary does about as well,
   and the single unit is easier to explain.
 - **The K-fold scores are slightly optimistic**, because we kept the best of many attempts. The
-  test set, which is still unused, will give the fair answer.
+  test set gives the fair answer: see [results.md](results.md).
