@@ -25,7 +25,7 @@ METHODS = {
 }
 
 
-@st.cache_data
+@st.cache_resource
 def load():
     raw = data.load_raw()
     tidy = data.tidy_text(raw)

@@ -5,7 +5,7 @@ import numpy as np
 from .columns import NUMERIC, TEXT
 from .encoding import OneHotEncoder
 from .features import fill_missing, log_transform, numeric_features, text_features
-from .loading import clean, load_raw
+from .loading import cleaned_rows
 from .scaling import Scaler
 from .splitting import SAMPLE_SIZE, SEED, labels, split_rows
 
@@ -31,7 +31,7 @@ class Preprocessor:
 
 def prepare(scaling="zscore", size=SAMPLE_SIZE, seed=SEED):
     """Run everything. Returns {split name: (X, y)} and the fitted Preprocessor."""
-    splits = split_rows(clean(load_raw()), size, seed)
+    splits = split_rows(cleaned_rows(), size, seed)
     preprocessor = Preprocessor(scaling).fit(splits["train"])
     return {name: (preprocessor.transform(rows), labels(rows))
             for name, rows in splits.items()}, preprocessor

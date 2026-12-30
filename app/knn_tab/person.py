@@ -12,7 +12,7 @@ SHOWN = ["age", "education", "marital-status", "occupation", "sex", "hours-per-w
 
 @st.cache_resource
 def fitted(scaling, distance, voting, k):
-    splits = data.split_rows(data.clean(data.load_raw()))
+    splits = data.split_rows(data.cleaned_rows())
     preprocessor = data.Preprocessor(scaling).fit(splits["train"])
     model = KNNClassifier(k, distance, voting)
     model.fit(preprocessor.transform(splits["train"]), data.labels(splits["train"]))

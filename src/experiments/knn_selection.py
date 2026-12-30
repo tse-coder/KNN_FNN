@@ -42,7 +42,7 @@ def compare_picks(picks, validation, kfold):
 
 def run():
     """Run all three methods, save the results and return each method's pick."""
-    splits = data.split_rows(data.clean(data.load_raw()))
+    splits = data.split_rows(data.cleaned_rows())
     train = splits["train"]
     validation, *folds = score_grid([(train, splits["validation"]), *fold_pairs(train)])
     kfold = average_folds(folds, SETTINGS)
