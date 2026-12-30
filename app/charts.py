@@ -7,11 +7,20 @@ import streamlit as st
 
 LIGHT = ["#257de0", "#f47230"]
 DARK = ["#338ced", "#e76624"]
+# For bars that already show their value.
+NO_TICKS = alt.Axis(labels=False, ticks=False, grid=False)
 
 
 def colors():
     """Return the two series colors for the current theme."""
     return DARK if st.context.theme.type == "dark" else LIGHT
+
+
+def draw(chart):
+    """Show a chart with labels that can be read from the back of a room."""
+    st.altair_chart(chart.configure_axis(labelFontSize=14, titleFontSize=15, tickCount=8)
+                    .configure_legend(labelFontSize=15).configure_title(fontSize=16)
+                    .configure_text(fontSize=15), width="stretch")
 
 
 def histogram(values, title, bins=30):
@@ -24,7 +33,7 @@ def histogram(values, title, bins=30):
         tooltip=[alt.Tooltip("from:Q", format=",.3f"), alt.Tooltip("to:Q", format=",.3f"),
                  alt.Tooltip("people:Q", format=",")],
     )
-    st.altair_chart(chart, width="stretch")
+    draw(chart)
 
 
 def curve_by_k(frame, value, title, spread=None, marked_k=None):
@@ -50,7 +59,7 @@ def curve_by_k(frame, value, title, spread=None, marked_k=None):
         layers += [rule.mark_rule(strokeDash=[4, 4], color="gray").encode(x="k:Q"),
                    rule.mark_text(align="left", dx=5, y=10, color="gray").encode(
                        x="k:Q", text="label:N")]
-    st.altair_chart(alt.layer(*layers), width="stretch")
+    draw(alt.layer(*layers))
 
 
 def class_points(frame):
@@ -64,7 +73,7 @@ def class_points(frame):
             domain=kinds, range=["circle", "square", "diamond"])),
         tooltip=["class:N", "x:Q", "y:Q"],
     )
-    st.altair_chart(chart, width="stretch")
+    draw(chart)
 
 
 def activation_curve(frame, point):
@@ -74,7 +83,7 @@ def activation_curve(frame, point):
     line = alt.Chart(frame, height=300).mark_line(color=colors()[0], strokeWidth=2).encode(x=x, y=y)
     mark = alt.Chart(pd.DataFrame([point])).mark_circle(
         color=colors()[1], size=140, opacity=1).encode(x=x, y=y, tooltip=tooltip)
-    st.altair_chart(line + mark, width="stretch")
+    draw(line + mark)
 
 
 def by_epoch(history, value, title):
@@ -85,7 +94,7 @@ def by_epoch(history, value, title):
         y=alt.Y(f"{value}:Q", title=None, scale=alt.Scale(zero=False)),
         tooltip=["epoch:Q", alt.Tooltip(f"{value}:Q", format=".4f")],
     )
-    st.altair_chart(chart, width="stretch")
+    draw(chart)
 
 
 def f1_with_range(frame, title):
@@ -97,7 +106,7 @@ def f1_with_range(frame, title):
     ranges = base.mark_rule(color="gray").encode(
         x=alt.X("f1_low:Q", title=title, scale=alt.Scale(zero=False)), x2="f1_high:Q")
     dots = base.mark_circle(color=colors()[0], size=140, opacity=1).encode(x="f1:Q")
-    st.altair_chart(ranges + dots, width="stretch")
+    draw(ranges + dots)
 
 
 def weight_bars(frame):
@@ -111,4 +120,42 @@ def weight_bars(frame):
         tooltip=["feature:N", alt.Tooltip("weight:Q", format=".3f"),
                  alt.Tooltip("people:Q", format=",")],
     )
-    st.altair_chart(chart, width="stretch")
+    draw(chart)
+
+
+def value_bars(frame, title, percent=False, step=44):
+    """One labelled bar per row. Needs name and value columns."""
+    style = ".0%" if percent else ",.3f"
+    base = alt.Chart(frame, height=alt.Step(step)).encode(
+        x=alt.X("value:Q", title=title, axis=NO_TICKS),
+        y=alt.Y("name:N", title=None, sort=None, axis=alt.Axis(labelLimit=260)),
+        tooltip=["name:N", alt.Tooltip("value:Q", title=title, format=style)])
+    labels = base.mark_text(align="left", dx=6, color="gray").encode(
+        text=alt.Text("value:Q", format=style))
+    draw(base.mark_bar(color=colors()[0]) + labels)
+
+
+def mistake_bars(frame):
+    """False positives and false negatives side by side. Needs model, kind and people."""
+    kinds = ["False positives", "False negatives"]
+    base = alt.Chart(frame, height=alt.Step(26)).encode(
+        x=alt.X("people:Q", title="Test people", axis=NO_TICKS),
+        y=alt.Y("model:N", title=None, sort=None),
+        yOffset=alt.YOffset("kind:N", sort=kinds),
+        tooltip=["model:N", "kind:N", "people:Q"])
+    bars = base.mark_bar().encode(color=alt.Color(
+        "kind:N", scale=alt.Scale(domain=kinds, range=colors()),
+        legend=alt.Legend(title=None, orient="top")))
+    draw(bars + base.mark_text(align="left", dx=6, color="gray").encode(text="people:Q"))
+
+
+def difference_ranges(frame):
+    """One line per comparison from low to high, with 0 marked."""
+    lines = alt.Chart(frame, height=alt.Step(44)).mark_rule(
+        color=colors()[0], strokeWidth=5).encode(
+        x=alt.X("low:Q", title="Difference in F1"), x2="high:Q",
+        y=alt.Y("name:N", title=None, sort=None, axis=alt.Axis(labelLimit=300)),
+        tooltip=["name:N", alt.Tooltip("low:Q", format=".3f"), alt.Tooltip("high:Q", format=".3f")])
+    zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(
+        color="gray", strokeDash=[4, 4]).encode(x="x:Q")
+    draw(zero + lines)
