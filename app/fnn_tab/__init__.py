@@ -13,10 +13,10 @@ def render():
     learning.show()
     try:
         tables = {name: results.load(name) for name in
-                  ("fnn_choices", "fnn_random", "fnn_selection", "model_comparison")}
+                  ("fnn_one_at_a_time", "fnn_random", "fnn_selection", "validation_scores")}
     except FileNotFoundError:
         st.warning("Run `uv run main.py` first to create the experiment results.")
         return
     comparisons.show(tables)
     weights.show(tables["fnn_selection"])
-    best_models.show(tables["model_comparison"])
+    best_models.show(tables["validation_scores"])

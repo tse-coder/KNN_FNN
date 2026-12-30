@@ -5,8 +5,8 @@ import numpy as np
 from src import data
 from src.metrics import confusion_matrix
 
-from .final_test import finalists
-from .fold_data import matrices
+from .folds import matrices
+from .results import load_final
 
 MODELS = ("knn", "single", "hidden")
 GROUPS = {
@@ -67,8 +67,7 @@ def identical_people():
     Returns (test people with a twin, those whose twins include the other class).
     No model can get both classes right for the same features.
     """
-    pick = finalists()["knn"]
-    X, y, X_test, y_test = matrices("test", pick["scaling"])
+    X, y, X_test, y_test = matrices("test", load_final("knn_selection")["scaling"])
     labels = {}
     for row, label in zip(X, y):
         labels.setdefault(row.tobytes(), set()).add(int(label))

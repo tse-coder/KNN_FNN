@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.experiments.grid import SETTINGS
+from src.experiments.knn_search import KNN_SETTINGS
 from src.metrics import always_negative, scores
 
 SCORES = ["accuracy", "precision", "recall", "f1", "macro_f1"]
@@ -12,7 +12,7 @@ SCORES = ["accuracy", "precision", "recall", "f1", "macro_f1"]
 
 def show(final, validation):
     st.header("4. Best model")
-    result = next(r for r in validation if all(r[name] == final[name] for name in SETTINGS))
+    result = next(r for r in validation if all(r[name] == final[name] for name in KNN_SETTINGS))
     for box, name in zip(st.columns(4), ("k", "distance", "voting", "scaling")):
         box.metric(name, final[name])
 

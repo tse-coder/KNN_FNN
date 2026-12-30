@@ -140,7 +140,7 @@ We decided before running anything that the highest average F1 wins.
 | **Hidden layers** | **Random (final)** | **0.674** | 0.809 | 32 sigmoid units, SGD, 0.1, 100 epochs, class weights, min-max |
 
 For comparison, the final KNN has a K-fold F1 of 0.652. The full tables are in `results/`:
-`fnn_choices.csv`, `fnn_random.csv` and `fnn_selection.csv`.
+`fnn_one_at_a_time.csv`, `fnn_random.csv` and `fnn_selection.csv`.
 
 ### What each choice showed
 

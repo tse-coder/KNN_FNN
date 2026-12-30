@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from src.data import NUMERIC
-from src.experiments.fnn_settings import from_record
+from src.experiments.fnn_search import from_record
 from src.fnn import FNNClassifier
 
 from .learning import prepared

@@ -31,7 +31,7 @@ def show(tables):
              "deviation either side: when lines overlap a lot, the difference may be luck.")
     left, right = st.columns(2)
     model = MODELS[left.radio("Model", list(MODELS), horizontal=True, key="comparison_model")]
-    frame = pd.DataFrame(tables["fnn_choices"])
+    frame = pd.DataFrame(tables["fnn_one_at_a_time"])
     frame = frame[frame["model"] == model]
     choice = right.selectbox("Choice", list(frame["choice"].unique()), key="comparison_choice")
     options = frame[frame["choice"] == choice].assign(option=lambda f: f["option"].astype(str))

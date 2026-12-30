@@ -4,8 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from charts import curve_by_k
-from src.experiments.elbow import find_elbow
-from src.experiments.grid import KNN_SCALINGS
+from src.experiments.knn_search import KNN_SCALINGS, find_elbow
 from src.knn import VOTING
 
 PROS_AND_CONS = pd.DataFrame([

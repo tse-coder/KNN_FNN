@@ -13,32 +13,33 @@ import os
 # NumPy reads this when it is imported, so it has to come first.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-from src.experiments import final_test, fnn_selection, knn_selection  # noqa: E402
+from src.experiments.evaluation import evaluate_test, evaluate_validation  # noqa: E402
+from src.experiments.fnn_search import search_fnn  # noqa: E402
+from src.experiments.knn_search import search_knn  # noqa: E402
 
 
 def run_knn():
     print("Choosing the KNN settings (under a minute)...")
-    for pick in knn_selection.run():
-        print(f"{pick['method']:10} k={pick['k']:<3} {pick['distance']}, {pick['voting']}, "
-              f"{pick['scaling']}: validation F1 {pick['validation_f1']:.3f}, "
-              f"K-fold F1 {pick['kfold_f1']:.3f}{'  <- final' if pick['final'] else ''}")
+    for chosen in search_knn():
+        print(f"{chosen['method']:10} k={chosen['k']:<3} {chosen['distance']}, {chosen['voting']}, "
+              f"{chosen['scaling']}: validation F1 {chosen['validation_f1']:.3f}, "
+              f"K-fold F1 {chosen['kfold_f1']:.3f}{'  <- final' if chosen['final'] else ''}")
 
 
 def run_fnn():
     print("Choosing the network settings (a few minutes)...")
-    selection, comparison = fnn_selection.run()
-    for pick in selection:
-        print(f"{pick['model']:7} {pick['method']:14} K-fold F1 {pick['f1']:.3f}"
-              f"{'  <- final' if pick['final'] else ''}")
+    for chosen in search_fnn():
+        print(f"{chosen['model']:7} {chosen['method']:14} K-fold F1 {chosen['f1']:.3f}"
+              f"{'  <- final' if chosen['final'] else ''}")
     print("Validation scores:")
-    for row in comparison:
+    for row in evaluate_validation():
         print(f"{row['model']:7} seed {row['seed']} {row['threshold']:8} F1 {row['f1']:.3f}, "
               f"accuracy {row['accuracy']:.3f}")
 
 
 def run_test():
     print("Scoring the final models on the test set...")
-    for row in final_test.run():
+    for row in evaluate_test():
         print(f"{row['model']:7} seed {row['seed']} {row['threshold']:8} F1 {row['f1']:.3f} "
               f"({row['f1_low']:.3f} to {row['f1_high']:.3f}), accuracy {row['accuracy']:.3f}")
 
