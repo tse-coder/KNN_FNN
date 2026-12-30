@@ -1,8 +1,9 @@
 """Entry point: run the experiments and save the results in results/.
 
-uv run main.py        runs everything
+uv run main.py        runs both model searches
 uv run main.py knn    runs only KNN
 uv run main.py fnn    runs only the neural network (needs the KNN results)
+uv run main.py test   scores the final models on the test set (needs both)
 """
 
 import argparse
@@ -12,7 +13,7 @@ import os
 # NumPy reads this when it is imported, so it has to come first.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-from src.experiments import fnn_selection, knn_selection  # noqa: E402
+from src.experiments import final_test, fnn_selection, knn_selection  # noqa: E402
 
 
 def run_knn():
@@ -35,14 +36,24 @@ def run_fnn():
               f"accuracy {row['accuracy']:.3f}")
 
 
+def run_test():
+    print("Scoring the final models on the test set...")
+    for row in final_test.run():
+        print(f"{row['model']:7} seed {row['seed']} {row['threshold']:8} F1 {row['f1']:.3f} "
+              f"({row['f1_low']:.3f} to {row['f1_high']:.3f}), accuracy {row['accuracy']:.3f}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run the experiments.")
-    parser.add_argument("model", nargs="?", choices=("knn", "fnn"), help="run only this model")
-    model = parser.parse_args().model
-    if model != "fnn":
+    parser.add_argument("part", nargs="?", choices=("knn", "fnn", "test"), help="run only this part")
+    part = parser.parse_args().part
+    if part in (None, "knn"):
         run_knn()
-    if model != "knn":
+    if part in (None, "fnn"):
         run_fnn()
+    # The test set is for the finished models, so it is never scored by default.
+    if part == "test":
+        run_test()
 
 
 if __name__ == "__main__":
