@@ -28,8 +28,11 @@ class EveryOptionTests(unittest.TestCase):
         self.try_options(range(4, 8))
 
     def test_network_dropdowns(self):
-        self.assertEqual(len(start().selectbox), 15)
+        self.assertEqual(len(start().selectbox), 17)
         self.try_options((8, 9, 14))
+
+    def test_results_dropdowns(self):
+        self.try_options((15, 16))
 
 
 class PreprocessingTests(unittest.TestCase):
